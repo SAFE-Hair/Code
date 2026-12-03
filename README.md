@@ -21,7 +21,7 @@
 <a href="https://safe-hair.github.io/"><img src="https://img.shields.io/badge/Project-Page-2c5fb3?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Project Page"></a>
 <a href="https://arxiv.org/abs/2611.12037"><img src="https://img.shields.io/badge/arXiv-2611.12037-b31b1b?style=for-the-badge&logo=arxiv&logoColor=white" alt="arXiv"></a>
 <a href="#"><img src="https://img.shields.io/badge/NeurIPS-2026-6c4ab6?style=for-the-badge" alt="NeurIPS 2026"></a>
-<a href="#release-plan"><img src="https://img.shields.io/badge/Code-Coming_Soon-363636?style=for-the-badge&logo=github&logoColor=white" alt="Code coming soon"></a>
+<a href="#-quick-start"><img src="https://img.shields.io/badge/Code-Available-363636?style=for-the-badge&logo=github&logoColor=white" alt="Code"></a>
 </p>
 
 <img src="assets/teaser.jpg" width="100%" alt="SAFE-Hair teaser" />
@@ -33,6 +33,13 @@
 > **TL;DR** &nbsp; Instead of predicting unordered strands in image or world space, SAFE-Hair reasons in a **canonical scalp-UV domain**
 > shared by all subjects and decodes one strand per persistent follicle. The result is a groom that can be edited, simulated and
 > exported straight into production tools.
+
+## 🗓️ Release Plan
+
+- [x] Project page
+- [x] Paper on [arXiv](https://arxiv.org/abs/2611.12037)
+- [x] Inference code and pretrained checkpoint
+- [x] Training code
 
 ## 🔍 Method
 
@@ -49,83 +56,65 @@
 </tr>
 </table>
 
-## 🖼️ One Portrait, Every View
+## 🚀 Quick Start
 
-<table>
-<tr>
-<td align="center" width="25%"><img src="assets/view-input.jpg" width="100%"><br><sub><b>Input</b> · one front-facing portrait</sub></td>
-<td align="center" width="25%"><img src="assets/view-front.jpg" width="100%"><br><sub><b>Front</b> · reconstructed groom</sub></td>
-<td align="center" width="25%"><img src="assets/view-side.jpg" width="100%"><br><sub><b>Side</b> · never seen in the input</sub></td>
-<td align="center" width="25%"><img src="assets/view-back.jpg" width="100%"><br><sub><b>Back</b> · completed by learned priors</sub></td>
-</tr>
-</table>
+### Installation
 
-### Comparison with Im2Haircut and DiffLocks
+```bash
+cd SAFE-Hair
+conda create -n safehair python=3.11 -y && conda activate safehair
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+pip install -e ".[wild]"
+python scripts/build_template.py --head $USC/hairstyles/head_model.obj --roots_from $USC/hairstyles --out assets/usc_template.npz
+```
 
-<div align="center">
-<img src="assets/comparison.jpg" width="100%" alt="Multi-view comparison with Im2Haircut and DiffLocks" />
-<p><sub>Front, side and back views for four portraits. Each block shows <b>SAFE-Hair</b> first, then Im2Haircut and DiffLocks.</sub></p>
-</div>
+See [docs/INSTALL.md](docs/INSTALL.md) for the template head and checkpoint files.
 
-## 📊 Quantitative Results
+### Inference
 
-<details open>
-<summary><b>Geometry on HairBench-3D</b></summary>
-<br>
+```bash
+python -m safe_hair.infer_wild --ckpt checkpoints/safehair_hair20k.pt --image photo.jpg --out outputs/
+```
 
-| Method | ChamferPts ↓ | F-score ↑ | F-score (Invis.) ↑ | IoU ↑ | Pen. ratio ↓ |
-| :-- | :-: | :-: | :-: | :-: | :-: |
-| Perm | 5.82 | 61.4 | 42.7 | 0.781 | 8.6 |
-| NeuralHDHair | 4.36 | 71.8 | 56.2 | 0.824 | 6.1 |
-| Hairstep | 4.48 | 70.6 | 59.4 | 0.872 | 7.2 |
-| DiffLocks | 3.91 | 76.5 | 63.8 | 0.847 | 5.4 |
-| Im2Haircut | <ins>3.74</ins> | <ins>77.9</ins> | <ins>66.1</ins> | 0.861 | <ins>4.8</ins> |
-| **SAFE-Hair (ours)** | **3.28** | **81.7** | **69.8** | **0.884** | **3.9** |
+Each photo takes about 40 s on one GPU:
 
-</details>
+1. **Preprocessing.** Face parsing gives the hair, face and body masks; MediaPipe landmarks fit the template head and the camera; the photo is reframed like the training portraits.
+2. **Reconstruction.** One-step decoding of the latent scalp field, then curl synthesis.
+3. **Test-time refinement.** A smooth deformation field and per-root length factor fit the strands to the hair mask and orientation field of the photo, keeping every follicle (`--no_refine` skips it).
+4. **Hair colour.** Colours are sampled from the front-most hair pixels and filled in along strands.
 
-<details>
-<summary><b>Asset usability</b></summary>
-<br>
+Outputs are `.npz`, `.ply`, `.obj`, `.hair` and `.data` strands plus a preview.
+See [docs/INFERENCE.md](docs/INFERENCE.md) for portraits with a known camera, decoding options and Blender rendering.
 
-| Method | RootDist ↓ | ValidRoot ↑ | FollicleStab. ↑ | ExportSucc. ↑ |
-| :-- | :-: | :-: | :-: | :-: |
-| Perm | – | – | – | – |
-| NeuralHDHair | 3.8 | 82.1 | – | 71.3 |
-| Hairstep | 2.9 | 87.4 | – | 76.8 |
-| DiffLocks | 2.4 | 89.6 | 0.61<sup>†</sup> | 82.5 |
-| Im2Haircut | <ins>1.7</ins> | <ins>93.2</ins> | <ins>0.68</ins><sup>†</sup> | <ins>88.1</ins> |
-| **SAFE-Hair (ours)** | **0.2** | **99.8** | **0.91** | **99.6** |
+### Training
 
-<sub>RootDist: mean root-to-scalp distance (mm). ValidRoot: % of roots on a valid scalp region. FollicleStab.: active-follicle
-consistency under crop, colour and mask perturbations. ExportSucc.: % of predictions serialisable as valid grooms.
-<sup>†</sup>Approximated by nearest-root matching.</sub>
+```bash
+python scripts/neo2usc/convert.py --tar hair20k.tar.gz --out $HAIR20K --workers 16
+python scripts/preprocess.py --src usc=$USC/hairstyles --src hair20k=$HAIR20K --out data/hair20k \
+    --val_usc_ids 6,14,26,60,106,127,240,304,373,379
+bash scripts/train.sh runs/safehair          # ae -> flow -> joint -> polish
+python scripts/export_checkpoint.py runs/safehair/polish/best.pt checkpoints/mine.pt
+```
 
-</details>
+| stage | trains | GPUs | iterations | time |
+| :-- | :-- | :-: | :-: | :-: |
+| `ae` | field encoder + follicle decoder | 8 | 60k | ~1.5 h |
+| `flow` | scalp conditioner + flow UNet (AE and DINOv2 frozen) | 8 | 120k | ~11 h |
+| `joint` | conditioner + flow UNet + last 4 DINOv2 blocks, strand losses on the one-step estimate | 2 | 30k | ~5 h |
+| polish | `joint` at a lower learning rate | 2 | 10k | ~1.6 h |
 
-## 💇 Exportable Groom
+About 110 GPU hours in total (batch 8 per GPU, 80 GB GPUs); training portraits are rendered on the fly from the 3D assets.
+See [docs/TRAINING.md](docs/TRAINING.md) for details, and [docs/CUSTOM_DATA.md](docs/CUSTOM_DATA.md) to train on more hairstyles.
 
-<table>
-<tr>
-<td align="center" width="33%"><img src="assets/groom_cluster.jpg" width="100%"><br><sub><b>(a)</b> Guide-family clusters</sub></td>
-<td align="center" width="33%"><img src="assets/groom_guides.jpg" width="100%"><br><sub><b>(b)</b> Guide strands</sub></td>
-<td align="center" width="33%"><img src="assets/groom_refined.jpg" width="100%"><br><sub><b>(c)</b> Refined groom</sub></td>
-</tr>
-</table>
+## 📦 Checkpoints
 
-Each strand's identity is simply its follicle index. Follicles are grouped into guide families, and the groom serialises
-straight into Alembic or engine-native strand assets without changing the reconstructed geometry.
+| checkpoint | training hairstyles | status |
+| :-- | :-- | :-- |
+| `safehair_hair20k.pt` | [USC-HairSalon](http://www-scf.usc.edu/~liwenhu/SHM/database.html) + [Hair20K](https://github.com/c-he/perm) (public data only) | released |
+| SAFE-Hair (extended) | USC-HairSalon + Hair20K + a larger collection with more hairstyles | to be released |
 
-## 🗓️ Release Plan
-
-- [x] Project page
-- [x] Paper on [arXiv](https://arxiv.org/abs/2611.12037)
-- [ ] Inference code and pretrained checkpoints
-- [ ] Groom export tools
-- [ ] HairBench-3D evaluation
-- [ ] Training code
-
-⭐ Star or watch this repository to get notified when the code is released.
+To try the extended checkpoint, email [ywangls@connect.ust.hk](mailto:ywangls@connect.ust.hk).
+The released checkpoint inherits the non-commercial terms of its training data.
 
 ## 📝 Citation
 
