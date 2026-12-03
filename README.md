@@ -66,6 +66,7 @@ conda create -n safehair python=3.11 -y && conda activate safehair
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 pip install -e ".[wild]"
 python scripts/build_template.py --head $USC/hairstyles/head_model.obj --roots_from $USC/hairstyles --out assets/usc_template.npz
+hf download WANGAndyYucheng/SAFE-Hair safehair_hair20k.pt curl_bank.npz --local-dir checkpoints
 ```
 
 See [docs/INSTALL.md](docs/INSTALL.md) for the template head and checkpoint files.
@@ -110,7 +111,7 @@ See [docs/TRAINING.md](docs/TRAINING.md) for details, and [docs/CUSTOM_DATA.md](
 
 | checkpoint | training hairstyles | status |
 | :-- | :-- | :-- |
-| `safehair_hair20k.pt` | [USC-HairSalon](http://www-scf.usc.edu/~liwenhu/SHM/database.html) + [Hair20K](https://github.com/c-he/perm) (public data only) | released |
+| [`safehair_hair20k.pt`](https://huggingface.co/WANGAndyYucheng/SAFE-Hair) | [USC-HairSalon](http://www-scf.usc.edu/~liwenhu/SHM/database.html) + [Hair20K](https://github.com/c-he/perm) (public data only) | released |
 | SAFE-Hair (extended) | USC-HairSalon + Hair20K + a larger collection with more hairstyles | to be released |
 
 To try the extended checkpoint, email [ywangls@connect.ust.hk](mailto:ywangls@connect.ust.hk).

@@ -34,6 +34,12 @@ The template has the following properties:
 
 ## Checkpoint
 
+Download the released checkpoint from [Hugging Face](https://huggingface.co/WANGAndyYucheng/SAFE-Hair):
+
+```bash
+hf download WANGAndyYucheng/SAFE-Hair safehair_hair20k.pt curl_bank.npz --local-dir checkpoints
+```
+
 | file | content |
 | :-- | :-- |
 | `checkpoints/safehair_hair20k.pt` | EMA weights (incl. the fine-tuned DINOv2 blocks) and config, 742 MB |
