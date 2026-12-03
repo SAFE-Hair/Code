@@ -22,6 +22,7 @@
 <a href="https://arxiv.org/abs/2611.12037"><img src="https://img.shields.io/badge/arXiv-2611.12037-b31b1b?style=for-the-badge&logo=arxiv&logoColor=white" alt="arXiv"></a>
 <a href="#"><img src="https://img.shields.io/badge/NeurIPS-2026-6c4ab6?style=for-the-badge" alt="NeurIPS 2026"></a>
 <a href="#-quick-start"><img src="https://img.shields.io/badge/Code-Available-363636?style=for-the-badge&logo=github&logoColor=white" alt="Code"></a>
+<a href="https://huggingface.co/WANGAndyYucheng/SAFE-Hair"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Checkpoint-ffd21e?style=for-the-badge" alt="Hugging Face"></a>
 </p>
 
 <img src="assets/teaser.jpg" width="100%" alt="SAFE-Hair teaser" />
