@@ -23,6 +23,7 @@
 <a href="#"><img src="https://img.shields.io/badge/NeurIPS-2026-6c4ab6?style=for-the-badge" alt="NeurIPS 2026"></a>
 <a href="#-quick-start"><img src="https://img.shields.io/badge/Code-Available-363636?style=for-the-badge&logo=github&logoColor=white" alt="Code"></a>
 <a href="https://huggingface.co/WANGAndyYucheng/SAFE-Hair"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Checkpoint-ffd21e?style=for-the-badge" alt="Hugging Face"></a>
+<a href="https://huggingface.co/spaces/hugging-apps/safe-hair"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Demo-Try%20Online-ff9d00?style=for-the-badge" alt="Online Demo"></a>
 </p>
 
 <img src="assets/teaser.jpg" width="100%" alt="SAFE-Hair teaser" />
